@@ -1,15 +1,19 @@
-"use client";
-
 import {
   type ColumnDef,
   flexRender,
   getCoreRowModel,
   getSortedRowModel,
+  type Row,
   type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { useState } from "react";
 
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import {
   Table,
   TableBody,
@@ -27,7 +31,10 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
-}: DataTableProps<TData, TValue>) {
+  contextMenuContent: MenuContent,
+}: DataTableProps<TData, TValue> & {
+  contextMenuContent?: ({ row }: { row: Row<TData> }) => React.ReactNode;
+}) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const table = useReactTable({
@@ -69,11 +76,35 @@ export function DataTable<TData, TValue>({
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
+                {MenuContent ? (
+                  <ContextMenu>
+                    {/* TODO: Find a way to handle table rows and context menu together */}
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        <ContextMenuTrigger>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </ContextMenuTrigger>
+                      </TableCell>
+                    ))}
+                    <ContextMenuContent>
+                      {<MenuContent row={row} />}
+                    </ContextMenuContent>
+                  </ContextMenu>
+                ) : (
+                  row
+                    .getVisibleCells()
+                    .map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))
+                )}
               </TableRow>
             ))
           ) : (
