@@ -56,7 +56,11 @@ function ContextMenu() {
 export const columns: ColumnDef<Tag>[] = [
   {
     accessorKey: "id",
-    header: ({ column }) => <SortableHeader column={column}>ID</SortableHeader>,
+    header: ({ column }) => (
+      <SortableHeader isDefault column={column}>
+        ID
+      </SortableHeader>
+    ),
   },
   {
     accessorKey: "title",
