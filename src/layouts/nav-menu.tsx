@@ -30,7 +30,7 @@ export default function NavMenu(): React.ReactNode {
           <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
           <NavigationMenuContent>
             <NavigationMenuLink>Categories</NavigationMenuLink>
-            <NavigationMenuLink>Tags</NavigationMenuLink>
+            <NavigationMenuLink href="/tags">Tags</NavigationMenuLink>
           </NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem>

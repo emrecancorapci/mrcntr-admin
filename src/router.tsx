@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 import MainLayout from "@/layouts/main-layout";
 import Home from "@/pages/home";
 import ViewTags from "./pages/tags/view-tags";
+import AddTag from "./pages/tags/add-tag";
 
 const router = createBrowserRouter([
   {
@@ -15,6 +16,10 @@ const router = createBrowserRouter([
       {
         path: "tags",
         element: <ViewTags />,
+      },
+      {
+        path: "tags/add",
+        element: <AddTag />,
       },
     ],
   },
