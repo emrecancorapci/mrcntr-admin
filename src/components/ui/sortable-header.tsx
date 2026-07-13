@@ -5,17 +5,25 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Column, RowData } from "@tanstack/react-table";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { Button } from "./button";
 
 export default function SortableHeader<T extends RowData>({
   column,
   children,
+  isDefault,
 }: {
   column: Column<T>;
   children: ReactNode;
+  isDefault?: boolean;
 }) {
+  useEffect(() => {
+    if (isDefault) {
+      column.toggleSorting(false);
+    }
+  }, [column, isDefault]);
+
   return (
     <Button
       variant="ghost"
