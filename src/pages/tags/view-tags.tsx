@@ -1,15 +1,18 @@
+import { EyeIcon, PenIcon, Trash } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { ContextMenuItem } from "@/components/ui/context-menu";
 import { DataTable } from "@/components/ui/data-table";
 import SortableHeader from "@/components/ui/sortable-header";
-import { api } from "@/lib/utils";
+import { api } from "@/lib/api";
 import type { Tag } from "@/types";
 
 export default function ViewTags() {
   const { isPending, isError, data, error } = useQuery({
     queryKey: ["tags"],
-    queryFn: async () => await api.get<Tag[]>("tags"),
+    queryFn: async () => await api.get<Tag[]>("/tags"),
   });
 
   if (isPending) {
@@ -22,8 +25,31 @@ export default function ViewTags() {
 
   return (
     <div className="p-2">
-      <DataTable columns={columns} data={data} />
+      <DataTable
+        columns={columns}
+        data={data}
+        contextMenuContent={ContextMenu}
+      />
     </div>
+  );
+}
+
+function ContextMenu() {
+  return (
+    <>
+      <ContextMenuItem>
+        <HugeiconsIcon icon={EyeIcon} strokeWidth={2} />
+        View
+      </ContextMenuItem>
+      <ContextMenuItem>
+        <HugeiconsIcon icon={PenIcon} strokeWidth={2} />
+        Edit
+      </ContextMenuItem>
+      <ContextMenuItem className="text-destructive">
+        <HugeiconsIcon icon={Trash} strokeWidth={2} />
+        Delete
+      </ContextMenuItem>
+    </>
   );
 }
 
