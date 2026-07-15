@@ -76,35 +76,7 @@ export function DataTable<TData, TValue>({
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
               >
-                {MenuContent ? (
-                  <ContextMenu>
-                    {/* TODO: Find a way to handle table rows and context menu together */}
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        <ContextMenuTrigger>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </ContextMenuTrigger>
-                      </TableCell>
-                    ))}
-                    <ContextMenuContent>
-                      {<MenuContent row={row} />}
-                    </ContextMenuContent>
-                  </ContextMenu>
-                ) : (
-                  row
-                    .getVisibleCells()
-                    .map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </TableCell>
-                    ))
-                )}
+                <TableRowWithContextMenu row={row} MenuContent={MenuContent} />
               </TableRow>
             ))
           ) : (
@@ -118,4 +90,37 @@ export function DataTable<TData, TValue>({
       </Table>
     </div>
   );
+}
+
+function TableRowWithContextMenu<TData>({
+  row,
+  MenuContent,
+}: {
+  row: Row<TData>;
+  MenuContent?: ({ row }: { row: Row<TData> }) => React.ReactNode;
+}) {
+  if (MenuContent) {
+    return (
+      <ContextMenu>
+        {row.getAllCells().map((cell) => (
+          <TableCell key={cell.id}>
+            <ContextMenuTrigger className="align-middle whitespace-nowrap">
+              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            </ContextMenuTrigger>
+          </TableCell>
+        ))}
+        <ContextMenuContent>
+          <MenuContent row={row} />
+        </ContextMenuContent>
+      </ContextMenu>
+    );
+  }
+
+  return row
+    .getVisibleCells()
+    .map((cell) => (
+      <TableCell key={cell.id}>
+        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+      </TableCell>
+    ));
 }
