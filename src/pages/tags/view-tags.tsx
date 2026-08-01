@@ -3,11 +3,20 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { Button } from "@/components/ui/button";
 import { ContextMenuItem } from "@/components/ui/context-menu";
 import { DataTable } from "@/components/ui/data-table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import SortableHeader from "@/components/ui/sortable-header";
 import { api } from "@/lib/api";
 import type { Tag } from "@/types";
+
+import AddTag from "./components/add-tag";
 
 export default function ViewTags() {
   const { isPending, isError, data, error } = useQuery({
@@ -24,7 +33,22 @@ export default function ViewTags() {
   }
 
   return (
-    <div className="p-2">
+    <div className="grid gap-4 p-2">
+      <div className="flex gap-4 items-end">
+        <h1 className="text-6xl font-bold">Tags</h1>
+
+        <div className="pb-2">
+          <Dialog>
+            <DialogTrigger
+              render={<Button className="max-w-40">Add New Tag</Button>}
+            />
+            <DialogContent>
+              <DialogHeader>Add New Tag</DialogHeader>
+              <AddTag />
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
       <DataTable
         columns={columns}
         data={data}
@@ -53,7 +77,7 @@ function ContextMenu() {
   );
 }
 
-export const columns: ColumnDef<Tag>[] = [
+const columns: ColumnDef<Tag>[] = [
   {
     accessorKey: "id",
     header: ({ column }) => (
