@@ -68,20 +68,13 @@ export function FormContent<T extends Record<string, unknown>>({
                   <Field>
                     <FieldLabel>{label}</FieldLabel>
                     {(() => {
-                      const base = {
-                        ...field,
-                        value:
-                          typeof field.value === "string" ||
-                          typeof field.value === "number"
-                            ? field.value
-                            : "",
-                        type,
-                      };
                       switch (component) {
                         case "input":
                           return (
                             <Input
-                              {...base}
+                              {...field}
+                              type={type}
+                              value={field.value as string | number}
                               placeholder={
                                 "placeholder" in rest
                                   ? rest.placeholder
@@ -89,10 +82,12 @@ export function FormContent<T extends Record<string, unknown>>({
                               }
                             />
                           );
+
                         case "textarea":
                           return (
                             <Textarea
-                              {...base}
+                              {...field}
+                              value={(field.value as string | undefined) ?? ""}
                               placeholder={
                                 "placeholder" in rest
                                   ? rest.placeholder
@@ -100,24 +95,27 @@ export function FormContent<T extends Record<string, unknown>>({
                               }
                             />
                           );
+
                         case "switch":
                           return (
                             <Switch
-                              {...field}
-                              value={
-                                typeof field.value === "string" ||
-                                typeof field.value === "number"
-                                  ? String(field.value)
-                                  : undefined
-                              }
+                              checked={Boolean(field.value)}
+                              onCheckedChange={field.onChange}
                             />
                           );
+
                         case "list":
                           if ("data" in rest)
                             return (
-                              // @ts-expect-error shows type error but works fine
-                              <Select {...field} items={rest.data}>
-                                <SelectTrigger className="w-[180px]">
+                              <Select
+                                value={
+                                  typeof field.value === "string"
+                                    ? field.value
+                                    : undefined
+                                }
+                                onValueChange={field.onChange}
+                              >
+                                <SelectTrigger className="w-45">
                                   <SelectValue placeholder={rest.placeholder} />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -134,6 +132,7 @@ export function FormContent<T extends Record<string, unknown>>({
                                 </SelectContent>
                               </Select>
                             );
+                          return null;
                       }
                     })()}
                     {description && (
