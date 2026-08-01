@@ -1,7 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
-import BasicForm, { type FormSchema } from "@/components/ui/form";
+import {
+  BareForm,
+  FormContent,
+  // FormDescription,
+  FormFooter,
+  // FormHeader,
+  type FormSchema,
+} from "@/components/form/form";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import type { NewTag } from "@/types";
 
@@ -12,13 +20,28 @@ export default function AddTag() {
   const form = useForm<NewTag>();
 
   const onSubmit = (newTag: NewTag) => {
-    mutate(newTag);
+    const tag = {
+      ...newTag,
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-conversion
+      ...(newTag.proficiency && { proficiency: Number(newTag.proficiency) }),
+    };
+    mutate(tag);
   };
 
-  return <BasicForm title="Add Tag" form={form} formSchema={formSchmea} onSubmit={onSubmit} />;
+  return (
+    <BareForm form={form} onSubmit={onSubmit}>
+      {/* <FormHeader>
+        <FormDescription>Add new tag</FormDescription>
+      </FormHeader> */}
+      <FormContent form={form} formSchema={formSchema} />
+      <FormFooter>
+        <Button type="submit">Submit</Button>
+      </FormFooter>
+    </BareForm>
+  );
 }
 
-const formSchmea: FormSchema<NewTag> = [
+const formSchema: FormSchema<NewTag> = [
   {
     name: "title",
     label: "Title",
