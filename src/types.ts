@@ -193,7 +193,7 @@ export interface NewTag extends Record<string, unknown> {
   color?: string;
   icon?: string;
   parent_id?: string;
-  proficiency?: string;
+  proficiency?: number;
   tag_type?: TagTypeEnum;
 }
 
