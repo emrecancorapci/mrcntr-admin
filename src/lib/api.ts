@@ -1,3 +1,4 @@
+import { getToken } from "@/stores/auth";
 import type { ErrorResponse } from "@/types";
 
 const API_URL = (import.meta.env.VITE_API_URL as string) || "";
@@ -6,9 +7,9 @@ async function request<T>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown, // Allow flexible object types
-  token?: string,
 ): Promise<T> {
   const headers: Record<string, string> = {};
+  const token = getToken();
 
   if (token) {
     headers.Authorization = `Bearer ${token}`; // Fixed typo and property name
@@ -45,18 +46,9 @@ async function request<T>(
 }
 
 export const api = {
-  get: <T>(path: string, token?: string) =>
-    request<T>("GET", path, undefined, token),
-
-  post: <T>(path: string, body: unknown, token?: string) =>
-    request<T>("POST", path, body, token),
-
-  put: <T>(path: string, body: unknown, token?: string) =>
-    request<T>("PUT", path, body, token),
-
-  patch: <T>(path: string, body: unknown, token?: string) =>
-    request<T>("PATCH", path, body, token),
-
-  del: <T>(path: string, token?: string) =>
-    request<T>("DELETE", path, undefined, token),
+  get: <T>(path: string) => request<T>("GET", path, undefined),
+  post: <T>(path: string, body: unknown) => request<T>("POST", path, body),
+  put: <T>(path: string, body: unknown) => request<T>("PUT", path, body),
+  patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
+  del: <T>(path: string) => request<T>("DELETE", path, undefined),
 };
