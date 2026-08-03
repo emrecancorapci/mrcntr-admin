@@ -1,11 +1,19 @@
-import { EyeIcon, PenIcon, Trash } from "@hugeicons/core-free-icons";
+import { EyeIcon, PenIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, Row } from "@tanstack/react-table";
 
+import {
+  DeleteDialogWrapper,
+  DeleteTrigger,
+} from "@/components/table/delete-dialog";
 import { Button } from "@/components/ui/button";
-import { ContextMenuItem } from "@/components/ui/context-menu";
-import { DataTable } from "@/components/ui/data-table";
+import {
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+} from "@/components/ui/context-menu";
+import { createTableRow, DataTable } from "@/components/ui/data-table";
 import {
   Dialog,
   DialogContent,
@@ -49,18 +57,23 @@ export default function ViewTags() {
           </Dialog>
         </div>
       </div>
-      <DataTable
-        columns={columns}
-        data={data}
-        contextMenuContent={ContextMenu}
-      />
+      <DeleteDialogWrapper>
+        <DataTable
+          columns={columns}
+          data={data}
+          RowRenderer={createTableRow(ContextMenu)}
+        />
+      </DeleteDialogWrapper>
     </div>
   );
 }
 
-function ContextMenu() {
+function ContextMenu({ row }: { row: Row<Tag> }) {
+  const id: number = row.getValue("id");
+  const name: string = row.getValue("title");
+
   return (
-    <>
+    <ContextMenuContent>
       <ContextMenuItem>
         <HugeiconsIcon icon={EyeIcon} strokeWidth={2} />
         View
@@ -69,11 +82,14 @@ function ContextMenu() {
         <HugeiconsIcon icon={PenIcon} strokeWidth={2} />
         Edit
       </ContextMenuItem>
-      <ContextMenuItem className="text-destructive">
-        <HugeiconsIcon icon={Trash} strokeWidth={2} />
-        Delete
-      </ContextMenuItem>
-    </>
+      <ContextMenuSeparator />
+      <DeleteTrigger
+        id={id}
+        path="/tags/"
+        title="Delete Tag"
+        description={`Are you sure you want to delete tag ${name} (#${String(id)})?`}
+      />
+    </ContextMenuContent>
   );
 }
 
