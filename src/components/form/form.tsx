@@ -42,21 +42,23 @@ export function BareForm<T extends Record<string, unknown>>({
 export function FormContent<T extends Record<string, unknown>>({
   form,
   formSchema,
+  oneLineFields,
   overflow,
   twoColumns,
 }: {
   form: ReturnType<typeof useForm<T>>;
   formSchema: FormSchema<T>;
   overflow?: boolean;
+  oneLineFields?: boolean;
   twoColumns?: boolean;
 }) {
   return (
     <CardContent>
       <div
-        className={`space-y-6 p-6 ${overflow ? "max-h-120 overflow-y-auto" : ""}`}
+        className={`px-4 pb-4 ${overflow ? "max-h-120 overflow-y-auto" : ""}`}
       >
         <FieldGroup
-          className={`grid gap-6 ${twoColumns ? "md:grid-cols-1 lg:grid-cols-2" : ""}`}
+          className={`grid ${oneLineFields ? "gap-3" : "gap-4"} ${twoColumns ? "md:grid-cols-1 lg:grid-cols-2" : ""}`}
         >
           {formSchema.map(
             ({ name, label, type, component, description, ...rest }) => (
@@ -65,14 +67,17 @@ export function FormContent<T extends Record<string, unknown>>({
                 control={form.control}
                 name={name}
                 render={({ field }) => (
-                  <Field>
-                    <FieldLabel>{label}</FieldLabel>
+                  <Field
+                    className={`grid ${oneLineFields ? "grid-cols-4" : "grid-cols-1"}`}
+                  >
+                    <FieldLabel className="col-span-1">{label}</FieldLabel>
                     {(() => {
                       switch (component) {
                         case "input":
                           return (
                             <Input
                               {...field}
+                              className={oneLineFields ? "col-span-3": "col-span-1"}
                               type={type}
                               value={field.value as string | number}
                               placeholder={
@@ -87,6 +92,7 @@ export function FormContent<T extends Record<string, unknown>>({
                           return (
                             <Textarea
                               {...field}
+                              className={oneLineFields ? "col-span-3": "col-span-1"}
                               value={(field.value as string | undefined) ?? ""}
                               placeholder={
                                 "placeholder" in rest
@@ -99,6 +105,7 @@ export function FormContent<T extends Record<string, unknown>>({
                         case "switch":
                           return (
                             <Switch
+                              className={oneLineFields ? "col-span-3": "col-span-1"}
                               checked={Boolean(field.value)}
                               onCheckedChange={field.onChange}
                             />
@@ -115,7 +122,7 @@ export function FormContent<T extends Record<string, unknown>>({
                                 }
                                 onValueChange={field.onChange}
                               >
-                                <SelectTrigger className="w-45">
+                                <SelectTrigger className={oneLineFields ? "col-span-3": "col-span-1"}>
                                   <SelectValue placeholder={rest.placeholder} />
                                 </SelectTrigger>
                                 <SelectContent>
