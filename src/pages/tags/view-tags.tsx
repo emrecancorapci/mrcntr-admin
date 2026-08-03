@@ -13,7 +13,7 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from "@/components/ui/context-menu";
-import { createTableRow, DataTable } from "@/components/ui/data-table";
+import { createTableRow, DataTable } from "@/components/table/data-table";
 import {
   Dialog,
   DialogContent,
