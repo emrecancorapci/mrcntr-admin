@@ -31,9 +31,9 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
-  contextMenuContent: MenuContent,
+  RowRenderer = TableRowBasic,
 }: DataTableProps<TData, TValue> & {
-  contextMenuContent?: ({ row }: { row: Row<TData> }) => React.ReactNode;
+  RowRenderer?: ({ row }: { row: Row<TData> }) => React.ReactNode;
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -49,78 +49,83 @@ export function DataTable<TData, TValue>({
   });
 
   return (
-    <div className="overflow-hidden rounded-md border">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.length ? (
-            table.getRowModel().rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && "selected"}
-              >
-                <TableRowWithContextMenu row={row} MenuContent={MenuContent} />
+      <div className="overflow-hidden rounded-md border">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  return (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </TableHead>
+                  );
+                })}
               </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
-                No results.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </div>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
+                  <RowRenderer row={row} />
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
+                  No results.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
   );
 }
 
-function TableRowWithContextMenu<TData>({
-  row,
-  MenuContent,
-}: {
-  row: Row<TData>;
-  MenuContent?: ({ row }: { row: Row<TData> }) => React.ReactNode;
-}) {
-  if (MenuContent) {
-    return (
-      <ContextMenu>
-        {row.getAllCells().map((cell) => (
-          <TableCell key={cell.id}>
-            <ContextMenuTrigger className="align-middle whitespace-nowrap">
-              {flexRender(cell.column.columnDef.cell, cell.getContext())}
-            </ContextMenuTrigger>
-          </TableCell>
-        ))}
-        <ContextMenuContent>
-          <MenuContent row={row} />
-        </ContextMenuContent>
-      </ContextMenu>
-    );
-  }
+export function TableRowBasic<TData>({ row }: { row: Row<TData> }) {
+  return (
+    <>
+      {row.getAllCells().map((cell) => (
+        <TableCell key={cell.id}>
+          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+        </TableCell>
+      ))}
+    </>
+  );
+}
 
-  return row
-    .getVisibleCells()
-    .map((cell) => (
-      <TableCell key={cell.id}>
-        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-      </TableCell>
-    ));
+export function createTableRow<TData>(
+  MenuContent: ({
+    row,
+  }: {
+    row: Row<TData>;
+  }) => React.ReactNode | React.ReactElement | React.JSX.Element,
+) {
+  return ({ row }: { row: Row<TData> }) => (
+    <ContextMenu>
+      {row.getAllCells().map((cell) => (
+        <TableCell key={cell.id}>
+          <ContextMenuTrigger className="align-middle whitespace-nowrap">
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </ContextMenuTrigger>
+        </TableCell>
+      ))}
+      <ContextMenuContent>
+        <MenuContent row={row} />
+      </ContextMenuContent>
+    </ContextMenu>
+  );
 }
