@@ -30,10 +30,7 @@ export default function AddTag() {
 
   return (
     <BareForm form={form} onSubmit={onSubmit}>
-      {/* <FormHeader>
-        <FormDescription>Add new tag</FormDescription>
-      </FormHeader> */}
-      <FormContent form={form} formSchema={formSchema} />
+      <FormContent form={form} formSchema={formSchema} oneLineFields />
       <FormFooter>
         <Button type="submit">Submit</Button>
       </FormFooter>
