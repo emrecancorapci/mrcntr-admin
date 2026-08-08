@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   type AppColumnDef,
   type AppTableRow,
-  createTableRow,
   DataTable,
 } from "@/components/table/data-table";
 import {
@@ -14,9 +13,11 @@ import {
 } from "@/components/table/delete-dialog";
 import { Button } from "@/components/ui/button";
 import {
+  ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
+  ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import {
   Dialog,
@@ -24,7 +25,6 @@ import {
   DialogHeader,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import SortableHeader from "@/components/ui/sortable-header";
 import { api } from "@/lib/api";
 import type { Tag } from "@/types";
 
@@ -61,18 +61,20 @@ export default function ViewTags() {
           </Dialog>
         </div>
       </div>
-      <DeleteDialogWrapper>
-        <DataTable
-          columns={columns}
-          data={data}
-          RowRenderer={createTableRow(ContextMenu)}
-        />
-      </DeleteDialogWrapper>
+      <ContextMenu>
+        <DeleteDialogWrapper>
+          <DataTable
+            columns={columns}
+            data={data}
+            MenuContent={TableContextMenu}
+          />
+        </DeleteDialogWrapper>
+      </ContextMenu>
     </div>
   );
 }
 
-function ContextMenu({ row }: { row: AppTableRow<Tag> }) {
+function TableContextMenu({ row }: { row: AppTableRow<Tag> }) {
   const id: number = row.getValue("id");
   const name: string = row.getValue("title");
 
@@ -100,52 +102,26 @@ function ContextMenu({ row }: { row: AppTableRow<Tag> }) {
 const columns: AppColumnDef<Tag>[] = [
   {
     accessorKey: "id",
-    header: ({ column }) => (
-      <SortableHeader isDefault column={column}>
-        ID
-      </SortableHeader>
-    ),
   },
   {
     accessorKey: "title",
-    header: ({ column }) => (
-      <SortableHeader column={column}>Title</SortableHeader>
-    ),
   },
   {
     accessorKey: "slug",
-    header: ({ column }) => (
-      <SortableHeader column={column}>Slug</SortableHeader>
-    ),
   },
   {
     accessorKey: "tag_type",
-    header: ({ column }) => (
-      <SortableHeader column={column}>Type</SortableHeader>
-    ),
   },
   {
     accessorKey: "color",
-    header: ({ column }) => (
-      <SortableHeader column={column}>Color</SortableHeader>
-    ),
   },
   {
     accessorKey: "icon",
-    header: ({ column }) => (
-      <SortableHeader column={column}>Icon</SortableHeader>
-    ),
   },
   {
     accessorKey: "proficiency",
-    header: ({ column }) => (
-      <SortableHeader column={column}>Proficiency</SortableHeader>
-    ),
   },
   {
     accessorKey: "parent_id",
-    header: ({ column }) => (
-      <SortableHeader column={column}>Parent ID</SortableHeader>
-    ),
   },
 ];

@@ -1,25 +1,23 @@
+import { useCreateAtom } from "@tanstack/react-store";
+import type {
+  ColumnDef,
+  Row,
+  RowData,
+  SortingState,
+  TableFeatures,
+} from "@tanstack/react-table";
 import {
-  type ColumnDef,
   columnFilteringFeature,
   createFilteredRowModel,
   createSortedRowModel,
   flexRender,
-  type Row,
-  type RowData,
   rowSelectionFeature,
   rowSortingFeature,
-  type SortingState,
-  type TableFeatures,
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { useState } from "react";
 
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+import { ContextMenuContent } from "@/components/ui/context-menu";
 import {
   Table,
   TableBody,
@@ -28,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import SortButton from "./sort-button";
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -42,17 +41,16 @@ type AppTableFeatures = typeof features;
 export function DataTable<TData extends RowData>({
   columns,
   data,
-  RowRenderer = TableRowBasic,
+  MenuContent,
 }: DataTableProps<AppTableFeatures, TData>) {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const sortingAtom = useCreateAtom<SortingState>([]);
 
   const table = useTable({
     features,
     data,
     columns,
-    onSortingChange: setSorting,
-    state: {
-      sorting,
+    atoms: {
+      sorting: sortingAtom,
     },
   });
 
@@ -65,12 +63,20 @@ export function DataTable<TData extends RowData>({
               {headerGroup.headers.map((header) => {
                 return (
                   <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                    <span className="relative -inset-y-0.75 ">
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </span>
+                    {header.column.getCanSort() && (
+                      <SortButton
+                        isSorted={header.column.getIsSorted()}
+                        onClick={header.column.getToggleSortingHandler()}
+                      />
+                    )}
                   </TableHead>
                 );
               })}
@@ -84,7 +90,16 @@ export function DataTable<TData extends RowData>({
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
               >
-                <RowRenderer row={row} />
+                {row.getAllCells().map((cell) => (
+                  <TableCell key={cell.id}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+                {MenuContent && (
+                  <ContextMenuContent>
+                    <MenuContent row={row} />
+                  </ContextMenuContent>
+                )}
               </TableRow>
             ))
           ) : (
@@ -97,45 +112,6 @@ export function DataTable<TData extends RowData>({
         </TableBody>
       </Table>
     </div>
-  );
-}
-
-export function TableRowBasic<TData extends RowData>({
-  row,
-}: {
-  row: Row<AppTableFeatures, TData>;
-}) {
-  return (
-    <>
-      {row.getAllCells().map((cell) => (
-        <TableCell key={cell.id}>
-          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-        </TableCell>
-      ))}
-    </>
-  );
-}
-
-export function createTableRow<TData extends RowData>(
-  MenuContent: ({
-    row,
-  }: {
-    row: Row<AppTableFeatures, TData>;
-  }) => React.ReactNode | React.ReactElement | React.JSX.Element,
-) {
-  return ({ row }: { row: Parameters<typeof MenuContent>[0]["row"] }) => (
-    <ContextMenu>
-      {row.getAllCells().map((cell) => (
-        <TableCell key={cell.id}>
-          <ContextMenuTrigger className="align-middle whitespace-nowrap">
-            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-          </ContextMenuTrigger>
-        </TableCell>
-      ))}
-      <ContextMenuContent>
-        <MenuContent row={row} />
-      </ContextMenuContent>
-    </ContextMenu>
   );
 }
 
@@ -152,7 +128,7 @@ interface DataTableProps<
 > {
   columns: ColumnDef<TFeatures, TData>[];
   data: TData[];
-  RowRenderer?: RowRendererFn<TFeatures, TData>;
+  MenuContent?: RowRendererFn<TFeatures, TData>;
 }
 
 type RowRendererFn<TFeatures extends TableFeatures, TData extends RowData> = ({
