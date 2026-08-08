@@ -1,8 +1,13 @@
 import { EyeIcon, PenIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
-import type { ColumnDef, Row } from "@tanstack/react-table";
 
+import {
+  type AppColumnDef,
+  type AppTableRow,
+  createTableRow,
+  DataTable,
+} from "@/components/table/data-table";
 import {
   DeleteDialogWrapper,
   DeleteTrigger,
@@ -13,7 +18,6 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from "@/components/ui/context-menu";
-import { createTableRow, DataTable } from "@/components/table/data-table";
 import {
   Dialog,
   DialogContent,
@@ -68,7 +72,7 @@ export default function ViewTags() {
   );
 }
 
-function ContextMenu({ row }: { row: Row<Tag> }) {
+function ContextMenu({ row }: { row: AppTableRow<Tag> }) {
   const id: number = row.getValue("id");
   const name: string = row.getValue("title");
 
@@ -93,7 +97,7 @@ function ContextMenu({ row }: { row: Row<Tag> }) {
   );
 }
 
-const columns: ColumnDef<Tag>[] = [
+const columns: AppColumnDef<Tag>[] = [
   {
     accessorKey: "id",
     header: ({ column }) => (

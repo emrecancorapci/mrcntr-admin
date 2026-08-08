@@ -139,6 +139,13 @@ export function createTableRow<TData extends RowData>(
   );
 }
 
+export type AppTableRow<TData extends RowData> = Row<AppTableFeatures, TData>;
+
+export type AppColumnDef<TData extends RowData> = ColumnDef<
+  AppTableFeatures,
+  TData
+>;
+
 interface DataTableProps<
   TFeatures extends TableFeatures,
   TData extends RowData,
@@ -148,7 +155,8 @@ interface DataTableProps<
   RowRenderer?: RowRendererFn<TFeatures, TData>;
 }
 
-type RowRendererFn<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
-> = ({ row }: { row: Row<TFeatures, TData> }) => React.ReactNode;
+type RowRendererFn<TFeatures extends TableFeatures, TData extends RowData> = ({
+  row,
+}: {
+  row: Row<TFeatures, TData>;
+}) => React.ReactNode;
