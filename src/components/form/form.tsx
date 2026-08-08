@@ -1,6 +1,10 @@
-/* eslint-disable @typescript-eslint/no-misused-promises */
-
-import { Controller, type Path, type useForm } from "react-hook-form";
+import {
+  Controller,
+  type ControllerRenderProps,
+  type FieldValues,
+  type Path,
+  type useForm,
+} from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,7 +25,7 @@ import {
   SelectValue,
 } from "../ui/select";
 
-export function BareForm<T extends Record<string, unknown>>({
+export function BareForm<T extends FieldValues>({
   children,
   className = "p-0 m-0",
   form,
@@ -33,13 +37,14 @@ export function BareForm<T extends Record<string, unknown>>({
   onSubmit: (data: T) => void;
 }) {
   return (
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     <form className={className} onSubmit={form.handleSubmit(onSubmit)}>
       {children}
     </form>
   );
 }
 
-export function FormContent<T extends Record<string, unknown>>({
+export function FormContent<T extends FieldValues>({
   form,
   formSchema,
   oneLineFields,
@@ -60,96 +65,32 @@ export function FormContent<T extends Record<string, unknown>>({
         <FieldGroup
           className={`grid ${oneLineFields ? "gap-3" : "gap-4"} ${twoColumns ? "md:grid-cols-1 lg:grid-cols-2" : ""}`}
         >
-          {formSchema.map(
-            ({ name, label, type, component, description, ...rest }) => (
-              <Controller
-                key={name}
-                control={form.control}
-                name={name}
-                render={({ field }) => (
-                  <Field
-                    className={`grid ${oneLineFields ? "grid-cols-4" : "grid-cols-1"}`}
-                  >
-                    <FieldLabel className="col-span-1">{label}</FieldLabel>
-                    {(() => {
-                      switch (component) {
-                        case "input":
-                          return (
-                            <Input
-                              {...field}
-                              className={oneLineFields ? "col-span-3": "col-span-1"}
-                              type={type}
-                              value={field.value as string | number}
-                              placeholder={
-                                "placeholder" in rest
-                                  ? rest.placeholder
-                                  : undefined
-                              }
-                            />
-                          );
-
-                        case "textarea":
-                          return (
-                            <Textarea
-                              {...field}
-                              className={oneLineFields ? "col-span-3": "col-span-1"}
-                              value={(field.value as string | undefined) ?? ""}
-                              placeholder={
-                                "placeholder" in rest
-                                  ? rest.placeholder
-                                  : undefined
-                              }
-                            />
-                          );
-
-                        case "switch":
-                          return (
-                            <Switch
-                              className={oneLineFields ? "col-span-3": "col-span-1"}
-                              checked={Boolean(field.value)}
-                              onCheckedChange={field.onChange}
-                            />
-                          );
-
-                        case "list":
-                          if ("data" in rest)
-                            return (
-                              <Select
-                                value={
-                                  typeof field.value === "string"
-                                    ? field.value
-                                    : undefined
-                                }
-                                onValueChange={field.onChange}
-                              >
-                                <SelectTrigger className={oneLineFields ? "col-span-3": "col-span-1"}>
-                                  <SelectValue placeholder={rest.placeholder} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectGroup>
-                                    {rest.data.map((item) => (
-                                      <SelectItem
-                                        key={item.value}
-                                        value={item.value}
-                                      >
-                                        {item.label}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectGroup>
-                                </SelectContent>
-                              </Select>
-                            );
-                          return null;
-                      }
-                    })()}
-                    {description && (
-                      <FieldDescription>{description}</FieldDescription>
-                    )}
-                  </Field>
-                )}
-              />
-            ),
-          )}
+          {formSchema.map((formObject) => (
+            <Controller
+              key={formObject.name}
+              control={form.control}
+              name={formObject.name}
+              render={({ field }) => (
+                <Field
+                  className={`grid ${oneLineFields ? "grid-cols-4" : "grid-cols-1"}`}
+                >
+                  <FieldLabel htmlFor={formObject.name} className="col-span-1">
+                    {formObject.label}
+                  </FieldLabel>
+                  <FieldRenderer
+                    schemaItem={formObject}
+                    field={field}
+                    oneLineFields={oneLineFields ?? false}
+                  />
+                  {formObject.description && (
+                    <FieldDescription>
+                      {formObject.description}
+                    </FieldDescription>
+                  )}
+                </Field>
+              )}
+            />
+          ))}
         </FieldGroup>
       </div>
     </CardContent>
@@ -177,47 +118,118 @@ export function FormFooter({
   return <CardFooter className={className}>{children}</CardFooter>;
 }
 
-export type FormSchema<T extends Record<string, unknown>> =
-  BasicFormObject<T>[];
+function FieldRenderer<T extends FieldValues>({
+  schemaItem,
+  field,
+  oneLineFields,
+}: {
+  schemaItem: BasicFormObject<T>;
+  field: ControllerRenderProps<T, Path<T>>;
+  oneLineFields: boolean;
+}) {
+  switch (schemaItem.component) {
+    case "input":
+      return (
+        <Input
+          {...field}
+          id={schemaItem.name}
+          className={oneLineFields ? "col-span-3" : "col-span-1"}
+          type={schemaItem.type}
+          value={field.value}
+          placeholder={
+            "placeholder" in schemaItem ? schemaItem.placeholder : undefined
+          }
+        />
+      );
 
-export type BasicFormObject<T extends Record<string, unknown>> =
+    case "textarea":
+      return (
+        <Textarea
+          {...field}
+          id={schemaItem.name}
+          className={oneLineFields ? "col-span-3" : "col-span-1"}
+          value={field.value ?? ""}
+          placeholder={
+            "placeholder" in schemaItem ? schemaItem.placeholder : undefined
+          }
+        />
+      );
+
+    case "switch":
+      return (
+        <Switch
+          id={schemaItem.name}
+          className={oneLineFields ? "col-span-3" : "col-span-1"}
+          checked={Boolean(field.value)}
+          onCheckedChange={field.onChange}
+        />
+      );
+
+    case "list":
+      if ("data" in schemaItem)
+        return (
+          <Select
+            value={typeof field.value === "string" ? field.value : undefined}
+            onValueChange={field.onChange}
+          >
+            <SelectTrigger
+              id={schemaItem.name}
+              className={oneLineFields ? "col-span-3" : "col-span-1"}
+            >
+              <SelectValue placeholder={schemaItem.placeholder} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {schemaItem.data.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        );
+
+      return <p>UNKNOWN COMPONENT USED!</p>;
+  }
+}
+
+export type FormSchema<T> = BasicFormObject<T>[];
+
+export type BasicFormObject<T> =
   | BasicStringObject<T>
   | TextareaObject<T>
   | BasicSwitchObject<T>
   | BasicListObject<T>;
 
-type BasicFormBaseObject<T extends Record<string, unknown>> = {
+type BasicFormBaseObject<T> = {
   name: Path<T>;
   label: string;
   description?: string;
 };
 
-type BasicStringObject<T extends Record<string, unknown>> =
-  BasicFormBaseObject<T> & {
-    type: "text" | "password";
-    placeholder?: string;
-    component: "input";
-  };
+type BasicStringObject<T> = BasicFormBaseObject<T> & {
+  type: "text" | "password";
+  placeholder?: string;
+  component: "input";
+};
 
-type TextareaObject<T extends Record<string, unknown>> =
-  BasicFormBaseObject<T> & {
-    type: "text" | "password";
-    placeholder?: string;
-    component: "textarea";
-  };
+type TextareaObject<T> = BasicFormBaseObject<T> & {
+  type: "text" | "password";
+  placeholder?: string;
+  component: "textarea";
+};
 
-type BasicSwitchObject<T extends Record<string, unknown>> =
-  BasicFormBaseObject<T> & {
-    type: "switch";
-    component: "switch";
-  };
+type BasicSwitchObject<T> = BasicFormBaseObject<T> & {
+  type: "switch";
+  component: "switch";
+};
 
-type BasicListObject<T extends Record<string, unknown>> =
-  BasicFormBaseObject<T> & {
-    type: "list";
-    component: "list";
-    placeholder?: string;
-    data: ListData[];
-  };
+type BasicListObject<T> = BasicFormBaseObject<T> & {
+  type: "list";
+  component: "list";
+  placeholder?: string;
+  data: ListData[];
+};
 
 type ListData = { label: number | string; value: string };
