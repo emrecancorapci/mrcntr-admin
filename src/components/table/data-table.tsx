@@ -1,11 +1,17 @@
 import {
   type ColumnDef,
+  columnFilteringFeature,
+  createFilteredRowModel,
+  createSortedRowModel,
   flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
   type Row,
+  type RowData,
+  rowSelectionFeature,
+  rowSortingFeature,
   type SortingState,
-  useReactTable,
+  type TableFeatures,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 import { useState } from "react";
 
@@ -23,79 +29,82 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
-  data: TData[];
-}
+const features = tableFeatures({
+  rowSortingFeature,
+  rowSelectionFeature,
+  columnFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+});
 
-export function DataTable<TData, TValue>({
+type AppTableFeatures = typeof features;
+
+export function DataTable<TData extends RowData>({
   columns,
   data,
   RowRenderer = TableRowBasic,
-}: DataTableProps<TData, TValue> & {
-  RowRenderer?: ({ row }: { row: Row<TData> }) => React.ReactNode;
-}) {
+}: DataTableProps<AppTableFeatures, TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
     onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
     state: {
       sorting,
     },
   });
 
   return (
-      <div className="overflow-hidden rounded-md border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
-                    </TableHead>
-                  );
-                })}
+    <div className="overflow-hidden rounded-md border">
+      <Table>
+        <TableHeader>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map((header) => {
+                return (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                  </TableHead>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {table.getRowModel().rows.length ? (
+            table.getRowModel().rows.map((row) => (
+              <TableRow
+                key={row.id}
+                data-state={row.getIsSelected() && "selected"}
+              >
+                <RowRenderer row={row} />
               </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  <RowRenderer row={row} />
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  No results.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={columns.length} className="h-24 text-center">
+                No results.
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 
-export function TableRowBasic<TData>({ row }: { row: Row<TData> }) {
+export function TableRowBasic<TData extends RowData>({
+  row,
+}: {
+  row: Row<AppTableFeatures, TData>;
+}) {
   return (
     <>
       {row.getAllCells().map((cell) => (
@@ -107,14 +116,14 @@ export function TableRowBasic<TData>({ row }: { row: Row<TData> }) {
   );
 }
 
-export function createTableRow<TData>(
+export function createTableRow<TData extends RowData>(
   MenuContent: ({
     row,
   }: {
-    row: Row<TData>;
+    row: Row<AppTableFeatures, TData>;
   }) => React.ReactNode | React.ReactElement | React.JSX.Element,
 ) {
-  return ({ row }: { row: Row<TData> }) => (
+  return ({ row }: { row: Parameters<typeof MenuContent>[0]["row"] }) => (
     <ContextMenu>
       {row.getAllCells().map((cell) => (
         <TableCell key={cell.id}>
@@ -129,3 +138,17 @@ export function createTableRow<TData>(
     </ContextMenu>
   );
 }
+
+interface DataTableProps<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+> {
+  columns: ColumnDef<TFeatures, TData>[];
+  data: TData[];
+  RowRenderer?: RowRendererFn<TFeatures, TData>;
+}
+
+type RowRendererFn<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+> = ({ row }: { row: Row<TFeatures, TData> }) => React.ReactNode;
