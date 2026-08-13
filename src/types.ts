@@ -187,13 +187,13 @@ export interface NewProjectType {
   sort_order: number;
 }
 
-export interface NewTag extends Record<string, unknown> {
+export interface NewTag {
   slug: string;
   title: string;
   color?: string;
   icon?: string;
   parent_id?: string;
-  proficiency?: number;
+  proficiency?: number | undefined;
   tag_type?: TagTypeEnum;
 }
 

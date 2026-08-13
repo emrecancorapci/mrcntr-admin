@@ -102,9 +102,19 @@ function TableContextMenu({ row }: { row: AppTableRow<Tag> }) {
 const columns: AppColumnDef<Tag>[] = [
   {
     accessorKey: "id",
+    cell: ({ cell }) => (
+      <ContextMenuTrigger className="align-middle whitespace-nowrap">
+        {cell.renderValue() as string}
+      </ContextMenuTrigger>
+    ),
   },
   {
     accessorKey: "title",
+    cell: ({ cell }) => (
+      <ContextMenuTrigger className="align-middle whitespace-nowrap">
+        {cell.renderValue() as string}
+      </ContextMenuTrigger>
+    ),
   },
   {
     accessorKey: "slug",
