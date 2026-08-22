@@ -17,7 +17,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 
-import { ContextMenuContent } from "@/components/ui/context-menu";
+import { ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import {
   Table,
   TableBody,
@@ -85,23 +85,36 @@ export function DataTable<TData extends RowData>({
         </TableHeader>
         <TableBody>
           {table.getRowModel().rows.length ? (
-            table.getRowModel().rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && "selected"}
-              >
-                {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-                {MenuContent && (
+            table.getRowModel().rows.map((row) => {
+              const cells = row.getAllCells().map((cell) => (
+                <TableCell key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </TableCell>
+              ));
+
+              return MenuContent ? (
+                <ContextMenuTrigger
+                  key={row.id}
+                  render={
+                    <TableRow
+                      data-state={row.getIsSelected() && "selected"}
+                    />
+                  }
+                >
+                  {cells}
                   <ContextMenuContent>
                     <MenuContent row={row} />
                   </ContextMenuContent>
-                )}
-              </TableRow>
-            ))
+                </ContextMenuTrigger>
+              ) : (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
+                  {cells}
+                </TableRow>
+              );
+            })
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className="h-24 text-center">

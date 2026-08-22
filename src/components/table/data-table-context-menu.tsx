@@ -1,7 +1,7 @@
 import { Trash } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useMutation } from "@tanstack/react-query";
-
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type React from "react";
 import { Button } from "@/components/ui/button";
 import { ContextMenuItem } from "@/components/ui/context-menu";
 import {
@@ -12,38 +12,49 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
-import { useTableDeleteActionStore } from "@/stores/table-actions";
+import { useTableContextMenuStore } from "@/stores/table-actions";
 
-export function DeleteDialogWrapper({
+export function ContextMenuWrapper({
   children,
+  invalidateKey,
 }: {
   children: React.ReactNode;
+  invalidateKey?: unknown[];
 }) {
-  const { actionPath, dialogTitle, dialogDescription, deleteId, clearDelete } =
-    useTableDeleteActionStore();
+  const {
+    id,
+    deletePath,
+    dialogTitle,
+    dialogDescription,
+    dialogSubmit,
+    clear,
+  } = useTableContextMenuStore();
+  const queryClient = useQueryClient();
 
-  const { mutate } = useMutation({
+  const { mutate, isPending, error } = useMutation({
     mutationFn: async () => {
-      if (deleteId && actionPath) {
-        return await api.del(`${actionPath}${String(deleteId)}`);
+      if (id && deletePath) {
+        return await api.del(`${deletePath}${String(id)}`);
       } else {
         throw new Error("No id or action path provided");
       }
     },
     onSuccess: () => {
-      clearDelete();
+      if (invalidateKey) {
+        queryClient.invalidateQueries({ queryKey: invalidateKey });
+      }
+      clear();
     },
   });
 
   return (
     <Dialog
-      open={deleteId !== undefined}
+      open={id !== undefined}
       onOpenChange={(state) => {
         if (!state) {
-          clearDelete();
+          clear();
         }
       }}
     >
@@ -55,16 +66,18 @@ export function DeleteDialogWrapper({
             <DialogDescription>{dialogDescription}</DialogDescription>
           )}
         </DialogHeader>
+        {error && <span>Error: {error.message}</span>}
         <DialogFooter>
           <DialogClose render={<Button variant="outline">Cancel</Button>} />
           <Button
             type="button"
             variant="destructive"
+            disabled={isPending}
             onClick={() => {
               mutate();
             }}
           >
-            Delete
+            {dialogSubmit}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -72,35 +85,34 @@ export function DeleteDialogWrapper({
   );
 }
 
-export function DeleteTrigger({
+export function ContextMenuDeleteItem({
   id,
   path,
   title = "Delete",
   description,
+  submit = "Delete",
+  children,
 }: {
   id: number;
   path: string;
   title?: string;
   description?: string;
+  submit?: string;
+  children: React.ReactNode;
 }) {
-  const requestDelete = useTableDeleteActionStore((s) => s.requestDelete);
+  const openDeleteDialog = useTableContextMenuStore(
+    (s) => s.openDeleteDialog,
+  );
 
   return (
-    <DialogTrigger
-      nativeButton={false}
-      render={(props) => (
-        <ContextMenuItem
-          {...props}
-          className="text-destructive"
-          onClick={(e) => {
-            props.onClick?.(e);
-            requestDelete(id, path, title, description);
-          }}
-        >
-          <HugeiconsIcon icon={Trash} strokeWidth={2} />
-          Delete
-        </ContextMenuItem>
-      )}
-    />
+    <ContextMenuItem
+      variant="destructive"
+      onClick={() => {
+        openDeleteDialog(id, path, title, description, submit);
+      }}
+    >
+      <HugeiconsIcon icon={Trash} strokeWidth={2} />
+      {children}
+    </ContextMenuItem>
   );
 }
