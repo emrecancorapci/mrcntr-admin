@@ -1,39 +1,44 @@
 import { create } from "zustand";
 
-interface TableDeleteActionStore {
-  actionPath: string | undefined;
-  deleteId: number | undefined;
+interface TableContextMenuStore {
+  id: number | undefined;
+  deletePath: string | undefined;
   dialogTitle: string | undefined;
   dialogDescription: string | undefined;
-  requestDelete: (
+  dialogSubmit: string;
+  openDeleteDialog: (
     id: number,
     path: string,
-    name?: string,
-    description?: string,
+    title: string,
+    description: string | undefined,
+    submit: string,
   ) => void;
-  clearDelete: () => void;
+  clear: () => void;
 }
 
-export const useTableDeleteActionStore = create<TableDeleteActionStore>(
+export const useTableContextMenuStore = create<TableContextMenuStore>(
   (set) => ({
-    actionPath: undefined,
-    deleteId: undefined,
+    id: undefined,
+    deletePath: undefined,
     dialogTitle: undefined,
     dialogDescription: undefined,
-    requestDelete: (id, path, name, description) => {
+    dialogSubmit: "Delete",
+    openDeleteDialog: (id, path, title, description, submit) => {
       set({
-        deleteId: id,
-        actionPath: path,
-        dialogTitle: name,
+        id: id,
+        deletePath: path,
+        dialogTitle: title,
         dialogDescription: description,
+        dialogSubmit: submit,
       });
     },
-    clearDelete: () => {
+    clear: () => {
       set({
-        deleteId: undefined,
-        actionPath: undefined,
+        id: undefined,
+        deletePath: undefined,
         dialogTitle: undefined,
         dialogDescription: undefined,
+        dialogSubmit: "Delete",
       });
     },
   }),
