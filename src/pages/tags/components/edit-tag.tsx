@@ -12,9 +12,16 @@ import {
   type UpdateTagForm
 } from "../helpers/utils";
 
-export default function EditTag({ tag }: { tag: TagResponse }) {
+export default function EditTag({
+  tag,
+  onSuccess,
+}: {
+  tag: TagResponse;
+  onSuccess?: () => void;
+}) {
   const { mutate } = useMutation({
     mutationFn: (val: UpdateTag) => api.post(`/tags/${String(tag.id)}`, val),
+    onSuccess,
   });
   const form = useForm<UpdateTagForm>({
     values: convertTagResponseToFormValues(tag),

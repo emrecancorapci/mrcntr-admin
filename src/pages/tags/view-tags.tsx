@@ -1,6 +1,7 @@
 import { EyeIcon, PenIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
 
 import {
   type AppColumnDef,
@@ -8,16 +9,14 @@ import {
   DataTable,
 } from "@/components/table/data-table";
 import {
-  DeleteDialogWrapper,
-  DeleteTrigger,
-} from "@/components/table/delete-dialog";
+  ContextMenuDeleteItem,
+  ContextMenuWrapper,
+} from "@/components/table/data-table-context-menu";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
-  ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
-  ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import {
   Dialog,
@@ -62,59 +61,60 @@ export default function ViewTags() {
         </div>
       </div>
       <ContextMenu>
-        <DeleteDialogWrapper>
+        <ContextMenuWrapper invalidateKey={["tags"]}>
           <DataTable
             columns={columns}
             data={data}
             MenuContent={TableContextMenu}
           />
-        </DeleteDialogWrapper>
+        </ContextMenuWrapper>
       </ContextMenu>
     </div>
   );
 }
 
 function TableContextMenu({ row }: { row: AppTableRow<Tag> }) {
+  const navigate = useNavigate();
   const id: number = row.getValue("id");
   const name: string = row.getValue("title");
 
   return (
-    <ContextMenuContent>
-      <ContextMenuItem>
+    <>
+      <ContextMenuItem
+        onClick={() => {
+          navigate(`/tags/${String(id)}`);
+        }}
+      >
         <HugeiconsIcon icon={EyeIcon} strokeWidth={2} />
         View
       </ContextMenuItem>
-      <ContextMenuItem>
+      <ContextMenuItem
+        onClick={() => {
+          navigate(`/tags/${String(id)}/edit`);
+        }}
+      >
         <HugeiconsIcon icon={PenIcon} strokeWidth={2} />
         Edit
       </ContextMenuItem>
       <ContextMenuSeparator />
-      <DeleteTrigger
+      <ContextMenuDeleteItem
         id={id}
         path="/tags/"
         title="Delete Tag"
         description={`Are you sure you want to delete tag ${name} (#${String(id)})?`}
-      />
-    </ContextMenuContent>
+      >
+        Delete
+      </ContextMenuDeleteItem>
+    </>
   );
 }
 
 const columns: AppColumnDef<Tag>[] = [
   {
     accessorKey: "id",
-    cell: ({ cell }) => (
-      <ContextMenuTrigger className="align-middle whitespace-nowrap">
-        {cell.renderValue() as string}
-      </ContextMenuTrigger>
-    ),
   },
   {
     accessorKey: "title",
-    cell: ({ cell }) => (
-      <ContextMenuTrigger className="align-middle whitespace-nowrap">
-        {cell.renderValue() as string}
-      </ContextMenuTrigger>
-    ),
   },
   {
     accessorKey: "slug",
