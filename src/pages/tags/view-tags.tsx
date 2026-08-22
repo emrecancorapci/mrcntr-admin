@@ -14,7 +14,6 @@ import {
 } from "@/components/table/data-table-context-menu";
 import { Button } from "@/components/ui/button";
 import {
-  ContextMenu,
   ContextMenuItem,
   ContextMenuSeparator,
 } from "@/components/ui/context-menu";
@@ -60,15 +59,13 @@ export default function ViewTags() {
           </Dialog>
         </div>
       </div>
-      <ContextMenu>
-        <ContextMenuWrapper invalidateKey={["tags"]}>
-          <DataTable
-            columns={columns}
-            data={data}
-            MenuContent={TableContextMenu}
-          />
-        </ContextMenuWrapper>
-      </ContextMenu>
+      <ContextMenuWrapper invalidateKey={["tags"]}>
+        <DataTable
+          columns={columns}
+          data={data}
+          MenuContent={TableContextMenu}
+        />
+      </ContextMenuWrapper>
     </div>
   );
 }

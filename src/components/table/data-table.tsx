@@ -17,7 +17,11 @@ import {
   useTable,
 } from "@tanstack/react-table";
 
-import { ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import {
   Table,
   TableBody,
@@ -86,26 +90,29 @@ export function DataTable<TData extends RowData>({
         <TableBody>
           {table.getRowModel().rows.length ? (
             table.getRowModel().rows.map((row) => {
-              const cells = row.getAllCells().map((cell) => (
-                <TableCell key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ));
+              const cells = row
+                .getAllCells()
+                .map((cell) => (
+                  <TableCell key={cell.id}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ));
 
               return MenuContent ? (
-                <ContextMenuTrigger
-                  key={row.id}
-                  render={
-                    <TableRow
-                      data-state={row.getIsSelected() && "selected"}
-                    />
-                  }
-                >
-                  {cells}
+                <ContextMenu key={row.id}>
+                  <ContextMenuTrigger
+                    render={
+                      <TableRow
+                        data-state={row.getIsSelected() && "selected"}
+                      />
+                    }
+                  >
+                    {cells}
+                  </ContextMenuTrigger>
                   <ContextMenuContent>
                     <MenuContent row={row} />
                   </ContextMenuContent>
-                </ContextMenuTrigger>
+                </ContextMenu>
               ) : (
                 <TableRow
                   key={row.id}
